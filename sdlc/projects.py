@@ -41,5 +41,11 @@ def transition(db, actor, project, requirement, status, revision):
         raise RevisionConflict('Stale revision')
     if status not in TRANSITIONS[row['status']]:
         raise ValueError('Invalid lifecycle transition')
-    db.execute('UPDATE requirements SET status=?, revision=revision+1 WHERE id=?',(status,requirement))
+    cursor = db.execute(
+        'UPDATE requirements SET status=?, revision=revision+1 '
+        'WHERE id=? AND project_id=? AND revision=?',
+        (status, requirement, project, revision)
+    )
+    if cursor.rowcount != 1:
+        raise RevisionConflict('Stale revision')
     return revision+1
