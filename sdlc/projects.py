@@ -29,6 +29,10 @@ def add_requirement(db, actor, project, title, description):
                       (project,bounded_text(title,200),bounded_text(description,8000))).lastrowid
 
 def transition(db, actor, project, requirement, status, revision):
+    if not isinstance(status, str) or status not in TRANSITIONS:
+        raise ValueError('Invalid lifecycle status')
+    if type(revision) is not int or revision < 1:
+        raise ValueError('Invalid revision')
     require_owner(db,actor,project)
     row = db.execute('SELECT * FROM requirements WHERE id=? AND project_id=?',(requirement,project)).fetchone()
     if row is None:
